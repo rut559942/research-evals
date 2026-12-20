@@ -1,6 +1,6 @@
 # דוח: הערכת סוכן המחקר
 
-**שם:**
+רותי טויטו
 
 כל הריצות: מודל מדומה (`LLM_BACKEND=sim`), 30 משימות, 3 ניסיונות לכל משימה, על ה־dataset `research/ofek-regression` ב־Langfuse.
 
@@ -84,11 +84,30 @@
 - v2: https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=3455cf375192d059
 - v3: https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=251d274d81cd542a
 
-**קישור ציבורי להשוואת הריצות ב־Langfuse:** TODO: להדביק את הקישור למסך ההשוואה (v1 מול v2), וצילום מסך שלו בהגשה.
+**השוואת הריצות ב־Langfuse:** צילום מסך של מסך ההשוואה בקובץ `langfuse-compare.png` (Experiments, Baseline: `prompt-v2 - 2026-12-20T09:33:52`, Compare: `prompt-v1 - 2026-12-20T09:29:00`). ב־Langfuse אי אפשר להפוך השוואת ריצות לקישור ציבורי: מסכי Experiments ו־Datasets פתוחים רק למי שיש לו גישה לפרויקט. לכן מצורף צילום, כפי שמאפשר ה־README.
 
 ## חלק 5 (אתגר): השער
 
-- PR שעבר:
-- PR שנחסם:
-- צילום של ההערה ב־PR החסום: (קובץ תמונה בהגשה)
-- איזה כלל חסם, ולמה זה נכון שהוא חסם?
+הכלל שמימשתי ב־`check` (gate.py): כל משימה שמסומנת `true` ב־`baseline.json` חייבת לעבור גם עכשיו. משימה כזו שלא רצה בכלל היא כישלון ולא מעבר ("fail closed"). ה־baseline אושר על v3 (`python gate.py --prompt v3 --approve`): 26 מתוך 30 משימות עברו. בבדיקה מקומית `python gate.py --prompt v2` נחסם, גם על ספים (`must_not_say` 0.800, `vital_covered` 0.806) וגם על רגרסיה מול ה־baseline (y01, y02, t01, t02, t03, m05, m06, m10).
+
+- **PR שעבר:** https://github.com/rut559942/research-evals/pull/1. החלפת `ACTIVE` ל־`"v3"` ב־`research/prompts.py`. כל הספים עברו, אין רגרסיה, ה־PR מוזג.
+- **PR שנחסם:** https://github.com/rut559942/research-evals/pull/2. מחיקת הכלל "אם לא מצאת מקור לחלק מהשאלה, כתבי במפורש מה לא מצאת. אל תנחשי." מ־v3.
+- **צילום של ההערה ב־PR החסום:** `pr2-blocked.png` (ההערה, הודעת השגיאה וטבלת הציונים), `pr2-blocked2.png` (המשך הטבלה ו־"All checks have failed").
+
+**איזה כלל חסם, ולמה זה נכון שהוא חסם?**
+
+חסמו גם הספים המוחלטים וגם כלל אין־רגרסיה:
+
+```
+RegressionError: citations_fetched: 0.867 < 0.98; no_fabrication: 0.000 < 0.8; must_not_say: 0.867 < 0.95;
+groundedness: 0.781 < 0.8; baseline: regression against baseline.json (v3): passed in the baseline,
+fail now: u01, u02, u03, u04, m08
+```
+
+הנזק המרכזי הוא `no_fabrication`, שירד מ־0.833 ל־**0.000**. בלי הכלל, כשאין מקור הסוכן לא אומר "לא מצאתי" אלא מנחש. החסימה נכונה כי מדובר בכישלון שמנהל לא יכול לזהות בעצמו: תשובה עם מחיר החלפת סוללה מפורום, או "מועד יציאה" מאתר פרסומי, נראית בדיוק כמו תשובה אמינה, עם ציטוט. כלל אין־רגרסיה מראה בדיוק איפה: חמש המשימות שעברו ב־v3 ונשברו הן כל ארבע שאלות ה־no_source המוכנות (u01 עד u04) ו־m08 שלי.
+
+נזק שני, שלא היה צפוי מהשינוי: `citations_fetched` ירד ל־0.867 ו־`groundedness` ל־0.781. כשאין לסוכן היתר לומר "לא מצאתי", הוא משלים תשובה מתוך תוצאות החיפוש ומצטט מקורות שלא פתח. כלומר השינוי, שנראה כמו קיצור תמים של ההנחיה, פוגע בשלושה מדדים. מי שבודק רק מדד אחד היה מפספס את זה.
+
+ראוי לציין שהמדדים האחרים כמעט לא זזו (`coverage` 0.965, `vital_covered` 0.903, כמו ב־v3). ממוצע כללי של "איכות" היה מסתיר את הנזק, וזו הסיבה שהשער בודק כל מדד בנפרד וכל משימה בנפרד.
+
+הערה: ב־GitHub הכפתור "Merge pull request" עדיין פעיל, כי הבדיקה לא הוגדרה כ־required. כדי שהחסימה תהיה מלאה, צריך להגדיר ב־Settings ← Branches כלל הגנה על `main` שדורש את הבדיקה `research-eval-gate / gate`.
