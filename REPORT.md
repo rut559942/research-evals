@@ -84,7 +84,7 @@
 - v2: https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=3455cf375192d059
 - v3: https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=251d274d81cd542a
 
-**השוואת הריצות ב־Langfuse:** צילום מסך של מסך ההשוואה בקובץ `langfuse-compare.png` (Experiments, Baseline: `prompt-v2 - 2026-12-20T09:33:52`, Compare: `prompt-v1 - 2026-12-20T09:29:00`). ב־Langfuse אי אפשר להפוך השוואת ריצות לקישור ציבורי: מסכי Experiments ו־Datasets פתוחים רק למי שיש לו גישה לפרויקט. לכן מצורף צילום, כפי שמאפשר ה־README.
+**השוואת הריצות ב־Langfuse:** צילום מסך של מסך ההשוואה בקובץ `langfuse-compare.png` (Experiments, Baseline: `prompt-v1 - 2026-12-20T09:29:00`, Compare: `prompt-v2 - 2026-12-20T09:33:52`). הממוצעים בראש המסך הם של העמוד המוצג בלבד ("this page, 20 items"), ולכן הם שונים מעט מהטבלה למעלה, שמחושבת על כל 30 המשימות. ב־Langfuse אי אפשר להפוך השוואת ריצות לקישור ציבורי: מסכי Experiments ו־Datasets פתוחים רק למי שיש לו גישה לפרויקט. לכן מצורף צילום, כפי שמאפשר ה־README.
 
 ## חלק 5 (אתגר): השער
 
